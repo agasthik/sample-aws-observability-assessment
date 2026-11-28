@@ -81,8 +81,11 @@ Region in every target account; it is not an all-Regions inventory.
 Current exceptions include:
 
 - the AWS DevOps Agent check, which checks `us-east-1` and the selected Region;
-- the CloudWatch Omni checks, which list domains, spaces, and integrations in the selected
-  Region only, so spaces in other Regions are not counted;
+- the CloudWatch Omni checks, which list spaces and integrations in the selected Region
+  only, so spaces in other Regions are not counted. Q16's organization-domain signal comes
+  from those spaces. Domains are not per-Region: an account has at most one account-scoped
+  and one organization-scoped domain, each with a home Region, and `ListDomains` returns
+  them from any Region;
 - the CloudWatch Logs centralization-rule query, which requests all-Region rule summaries;
 - global or account-level APIs whose results are not Region-specific.
 

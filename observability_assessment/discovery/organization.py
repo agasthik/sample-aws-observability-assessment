@@ -69,7 +69,11 @@ class OrganizationDiscoveryMixin:
         return "Organization" if ":organization-domain/" in (arn or "") else "Account"
 
     def execute_cloudwatch_omni_spaces_check(self):
-        """Check for CloudWatch Omni domains and spaces in the selected region.
+        """Check for CloudWatch Omni spaces in the selected region and the account's domains.
+
+        Spaces are listed in the selected region only. Domains are not
+        region-scoped: ListDomains returns the account- and organization-scoped
+        domains from any region, each with its home region.
 
         Uses only account-level list APIs, which need IAM permissions but no
         space access grant. Returns None when spaces cannot be listed (for
@@ -91,6 +95,7 @@ class OrganizationDiscoveryMixin:
                 "domainId": domain.get("domainId", "Unknown"),
                 "scope": self._omni_scope(domain.get("domainArn")),
                 "status": domain.get("status", "Unknown"),
+                "region": domain.get("region", "Unknown"),
                 "identityCenter": bool(domain.get("identityCenterInstanceArn")),
             }
             for domain in (domains_result or {}).get("items", [])

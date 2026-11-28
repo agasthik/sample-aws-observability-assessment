@@ -1058,11 +1058,13 @@ class EvidenceReportingMixin:
             details = "<strong>CloudWatch Omni Domains:</strong><br>"
             if not result.get("domains_listed", True):
                 details += "<em>Domains could not be listed</em><br>"
+            elif not result.get("domains_details"):
+                details += "<em>No domains returned</em><br>"
             for domain in result.get("domains_details", []):
                 identity = (
                     "IAM Identity Center" if domain.get("identityCenter") else "IAM"
                 )
-                details += f"• <strong>{esc(domain.get('name'))}</strong> — {esc(domain.get('scope'))} scope, {identity} sign-in, {esc(domain.get('status'))}<br>"
+                details += f"• <strong>{esc(domain.get('name'))}</strong> — {esc(domain.get('scope'))} scope, home Region {esc(domain.get('region', 'Unknown'))}, {identity} sign-in, {esc(domain.get('status'))}<br>"
             details += (
                 f"<br><strong>CloudWatch Omni Spaces ({total_spaces}):</strong><br>"
             )

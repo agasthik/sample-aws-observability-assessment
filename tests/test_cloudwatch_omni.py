@@ -73,6 +73,7 @@ class OmniSpacesDiscoveryTests(unittest.TestCase):
                             "name": "example",
                             "domainArn": ORG_DOMAIN,
                             "status": "ACTIVE",
+                            "region": "us-east-1",
                         }
                     ]
                 },
@@ -81,6 +82,7 @@ class OmniSpacesDiscoveryTests(unittest.TestCase):
 
         result = assessment.execute_cloudwatch_omni_spaces_check()
 
+        self.assertEqual(result["domains_details"][0]["region"], "us-east-1")
         self.assertEqual((result["total_spaces"], result["active_spaces"]), (2, 1))
         self.assertTrue(result["has_organization_domain"])
         self.assertEqual(result["domains_details"][0]["scope"], "Organization")

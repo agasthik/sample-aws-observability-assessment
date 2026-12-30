@@ -1,0 +1,28 @@
+<!-- Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved. -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+{%- comment -%}
+  Overrides the GitHub Pages theme's head-custom.html, which the theme layout
+  includes after the jekyll-seo-tag output. The theme's version only contains the Google
+  Analytics include, so it is kept to preserve that behavior.
+
+  When a page declares a `translation` (set per page in _config.yml defaults),
+  emit reciprocal hreflang links so search engines treat the English and
+  Japanese pages as language variants instead of duplicate content. The
+  English page is used as x-default for visitors in other languages.
+{%- endcomment -%}
+{% include head-custom-google-analytics.html %}
+{%- if page.translation -%}
+  {%- assign translated = site.pages | where: "path", page.translation | first -%}
+  {%- if translated -%}
+    {%- assign page_lang = page.lang | default: site.lang -%}
+    {%- assign translated_lang = translated.lang | default: site.lang -%}
+    {%- if page_lang == site.lang -%}
+      {%- assign default_url = page.url -%}
+    {%- else -%}
+      {%- assign default_url = translated.url -%}
+    {%- endif %}
+<link rel="alternate" hreflang="{{ page_lang }}" href="{{ page.url | absolute_url }}">
+<link rel="alternate" hreflang="{{ translated_lang }}" href="{{ translated.url | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ default_url | absolute_url }}">
+  {%- endif -%}
+{%- endif %}

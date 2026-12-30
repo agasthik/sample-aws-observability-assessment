@@ -1,0 +1,139 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+#
+# GitHub Pages (Jekyll) configuration for
+# https://aws-samples.github.io/sample-aws-observability-assessment/
+#
+# The site renders README.md as the home page plus the docs/ guides and the
+# sample reports under sample-result/. This file only controls search engine
+# metadata, the sitemap, and which repository files are published; it does not
+# affect the assessment tool.
+#
+# `url` and `baseurl` are intentionally not set: jekyll-github-metadata derives
+# them from the repository that builds the site, so forks that enable Pages
+# get canonical URLs for their own site instead of this one.
+
+# jekyll-seo-tag renders the home page <title> as "title | tagline" because
+# the README page title below matches the site title.
+title: AWS Observability Maturity Assessment
+tagline: CloudWatch & X-Ray Scorecard
+description: >-
+  Open-source AWS observability maturity assessment for Amazon CloudWatch,
+  AWS X-Ray, and CloudWatch Application Signals. Run 52 automated checks
+  across one account or an AWS Organization and get an HTML maturity
+  scorecard with evidence and recommendations.
+lang: en
+twitter:
+  card: summary_large_image
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Jekyll 3 replaces (rather than extends) its default exclude list when this
+# key is set, so the defaults (Gemfile, node_modules, vendor) are repeated.
+# Source code, tests, and AI-agent instruction files are excluded so search
+# engines index only user-facing documentation and sample reports.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  # Local assessment output is gitignored, but may contain real account data
+  # if the site is ever built from a working copy.
+  - assessment-result
+  - AGENTS.md
+  - CLAUDE.md
+  - observability_assessment
+  - observability_assessment_comprehensive.py
+  - report_ui
+  - scripts
+  - tests
+  - requirements.txt
+  - ruff.toml
+  - "*.yaml"
+  - docs/SCRUBBING.md
+
+# Per-page SEO metadata. Values live here rather than in Markdown front matter
+# because GitHub renders front matter as a table at the top of README files.
+#
+# `translation` is read by _includes/head-custom.html to emit hreflang links
+# between each English page and its Japanese counterpart.
+defaults:
+  # jekyll-seo-tag only reads `image` from page data, so the site-wide social
+  # preview image is applied to every page through defaults.
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /docs/images/social-preview.png
+        width: 1200
+        height: 630
+        alt: Sample AWS observability maturity assessment report
+  # Per-account reports in the organization sample are near-duplicates of the
+  # single-account sample. scripts/add-sample-seo.py marks them noindex, so
+  # they are also left out of the sitemap to keep the two signals consistent.
+  - scope:
+      path: "sample-result/org-scan-sample/observability_assessment_*.html"
+    values:
+      sitemap: false
+  - scope:
+      path: README.md
+    values:
+      title: AWS Observability Maturity Assessment
+      translation: README.ja.md
+  - scope:
+      path: README.ja.md
+    values:
+      lang: ja
+      title: AWS オブザーバビリティ成熟度アセスメント
+      description: Amazon CloudWatch、AWS X-Ray、CloudWatch Application Signals を対象に、52 のディスカバリーチェックで AWS 環境のオブザーバビリティ成熟度を評価し、成熟度スコア、エビデンス、推奨事項を含む HTML レポートを出力するオープンソースツールです。
+      translation: README.md
+  - scope:
+      path: docs/ASSESSMENT_METHODOLOGY.md
+    values:
+      title: Observability Assessment Methodology and Scoring
+      description: >-
+        How the AWS observability maturity assessment collects evidence from
+        CloudWatch, X-Ray, and related services, assigns maturity levels 1-4,
+        aggregates multi-account scores, and where its coverage is limited.
+      translation: docs/ASSESSMENT_METHODOLOGY.ja.md
+  - scope:
+      path: docs/ASSESSMENT_METHODOLOGY.ja.md
+    values:
+      lang: ja
+      title: オブザーバビリティアセスメントの評価手法とスコアリング
+      description: AWS オブザーバビリティ成熟度アセスメントがエビデンスを収集し、成熟度レベルを割り当て、マルチアカウントの結果を集計する方法と、現時点の制約を説明します。
+      translation: docs/ASSESSMENT_METHODOLOGY.md
+  - scope:
+      path: docs/MULTI_ACCOUNT.md
+    values:
+      title: Multi-Account Observability Assessment with AWS Organizations
+      description: >-
+        Deploy the AWS observability maturity assessment across multiple
+        accounts or AWS Organizations OUs with CodeBuild, CloudFormation
+        StackSets, and a cross-account assessment role.
+      translation: docs/MULTI_ACCOUNT.ja.md
+  - scope:
+      path: docs/MULTI_ACCOUNT.ja.md
+    values:
+      lang: ja
+      title: AWS Organizations を使用したマルチアカウントのオブザーバビリティアセスメント
+      description: CodeBuild、CloudFormation StackSets、クロスアカウントのアセスメントロールを使用して、複数の AWS アカウントや OU を対象にオブザーバビリティ成熟度アセスメントをデプロイします。
+      translation: docs/MULTI_ACCOUNT.md
+  - scope:
+      path: docs/CLEANUP.md
+    values:
+      title: Clean Up the Observability Assessment Resources
+      description: >-
+        Remove the AWS observability assessment CodeBuild stack, report
+        buckets, target-account roles, StackSets, and Organizations resource
+        policy in the correct order.
+      translation: docs/CLEANUP.ja.md
+  - scope:
+      path: docs/CLEANUP.ja.md
+    values:
+      lang: ja
+      title: オブザーバビリティアセスメントのリソースのクリーンアップ
+      description: CodeBuild スタック、レポートバケット、ターゲットアカウントのロール、StackSets、Organizations のリソースポリシーを正しい順序で削除します。
+      translation: docs/CLEANUP.md

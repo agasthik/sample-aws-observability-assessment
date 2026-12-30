@@ -168,6 +168,21 @@ python3 scripts/scrub-sample-report.py \
     --verify-only
 ```
 
+### Search Engine Metadata
+
+The samples are published on GitHub Pages, so after scrubbing every sample (including the
+org-scan bundle), add their search engine and link-preview metadata:
+
+```bash
+python3 scripts/add-sample-seo.py
+```
+
+The script replaces each sample's `<title>` and inserts a marked block with a meta
+description, canonical URL, and Open Graph tags. Per-account reports in the org-scan
+bundle are marked `noindex` because they duplicate the single-account sample. The script is
+idempotent, and `tests/test_add_sample_seo.py` fails if a committed sample is missing the
+current metadata. Pass `--base-url` to point canonical URLs at a fork's Pages site.
+
 ### Verification
 
 After scrubbing, verify that no sensitive data remains.

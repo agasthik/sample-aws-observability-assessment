@@ -6,12 +6,19 @@
 [![Python lint](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/python-lint.yml/badge.svg)](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/python-lint.yml)
 [![cfn-lint](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/cfn-lint.yml/badge.svg)](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/cfn-lint.yml)
 
-Evaluate observability maturity across AWS environments with 52 discovery
-checks covering logs, metrics, traces, dashboards and alerting, and
-organizational practices. The tool generates HTML reports with maturity
-scores, supporting evidence, and recommendations.
+An open-source **AWS observability maturity assessment** for Amazon
+CloudWatch, AWS X-Ray, CloudWatch Application Signals, and CloudWatch Omni.
+Run 52 automated, read-only discovery checks across one AWS account or an
+entire AWS Organization, covering logs, metrics, traces, dashboards and
+alerting, and organizational practices such as SLOs. The tool generates an
+HTML maturity scorecard with scores, supporting evidence, and recommendations,
+and runs locally or in AWS CodeBuild with CloudFormation.
 
-English | [日本語](README.ja.md)
+English | [日本語](README.ja.md) |
+[Project site](https://aws-samples.github.io/sample-aws-observability-assessment/) |
+[Blog post][blog-post]
+
+[![Sample AWS observability maturity assessment report showing an overall maturity score, key takeaway, and priority areas][screenshot]][sample-report]
 
 ## Sample Reports
 
@@ -37,6 +44,7 @@ scrubbed data and open in your browser.
 - [Output](#output)
 - [Cleanup](#cleanup)
 - [IAM Permissions](#iam-permissions)
+- [FAQ](#faq)
 
 ## Quick Start
 
@@ -272,6 +280,51 @@ There is no CLI option to disable only this check during a full assessment. If
 your environment prohibits `ssm:SendCommand`, run selected checks or questions,
 or omit that permission and treat the EC2 agent evidence as unavailable.
 
+## FAQ
+
+### What does the AWS observability maturity assessment check?
+
+It runs 52 discovery checks against Amazon CloudWatch, CloudWatch Logs,
+AWS X-Ray, CloudWatch Application Signals, CloudWatch Synthetics, CloudWatch
+RUM, CloudWatch Omni, and related compute services. The results answer 17
+maturity questions across logs, metrics, traces, dashboards and alerting, and
+organizational practices such as SLOs. See
+[Assessment Coverage and Methodology](#assessment-coverage-and-methodology).
+
+### Does the assessment change anything in my AWS account?
+
+Almost every call is read-only (`Describe*`, `List*`, and `Get*`). The one
+exception is the EC2 CloudWatch agent check, which uses `ssm:SendCommand` to
+run a read-only diagnostic on instances managed by Systems Manager. See
+[IAM Permissions](#iam-permissions).
+
+### Can I assess multiple AWS accounts or an entire AWS Organization?
+
+Yes. Multi-account mode assumes a role in each target account, selected by
+account ID or discovered from AWS Organizations OUs, and produces an
+organization summary with per-account reports. See the
+[Multi-Account Assessment guide](docs/MULTI_ACCOUNT.md).
+
+### How is the observability maturity score calculated?
+
+Each assessed question scores 1–4 using deterministic rules, and the overall
+score is the average of assessed questions, labeled Reactive, Proactive, or
+Autonomous. Questions without evidence are excluded rather than scored as 1.
+See [Assessment Methodology and Limitations](docs/ASSESSMENT_METHODOLOGY.md).
+
+### Does it assess every AWS Region?
+
+Most checks are scoped to the Region passed with `--region`, and several use
+bounded samples. Run the assessment once per Region you want to cover.
+
+### What do I need to run it?
+
+Python 3.12+, AWS CLI v2.37.0 or later, and AWS credentials for the account
+being assessed. Alternatively, deploy the included CloudFormation templates
+to run it in AWS CodeBuild. See [Quick Start](#quick-start).
+
 [aws-cli-install]: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+[blog-post]: https://aws.amazon.com/blogs/mt/aws-observability-maturity-assessment-from-guesswork-to-a-blueprint/
+[screenshot]: docs/images/sample-report.png
 [sample-report]: https://aws-samples.github.io/sample-aws-observability-assessment/sample-result/observability_assessment_single_account_sample.html
 [sample-org-report]: https://aws-samples.github.io/sample-aws-observability-assessment/sample-result/org-scan-sample/organization_summary.html

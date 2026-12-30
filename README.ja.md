@@ -6,10 +6,16 @@
 [![Python lint](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/python-lint.yml/badge.svg)](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/python-lint.yml)
 [![cfn-lint](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/cfn-lint.yml/badge.svg)](https://github.com/aws-samples/sample-aws-observability-assessment/actions/workflows/cfn-lint.yml)
 
-AWS 環境のオブザーバビリティ成熟度を、ログ、メトリクス、トレース、ダッシュボードとアラート、組織のプラクティスにわたる 52 の**ディスカバリーチェック**（AWS アカウントの設定に対して 1 項目毎に行うチェック）で評価します。
+Amazon CloudWatch、AWS X-Ray、CloudWatch Application Signals、CloudWatch Omni を対象とした、オープンソースの **AWS オブザーバビリティ成熟度アセスメント**ツールです。
+1 つの AWS アカウント、または AWS Organizations の組織全体を対象に、ログ、メトリクス、トレース、ダッシュボードとアラート、SLO などの組織のプラクティスにわたる 52 の読み取り専用の**ディスカバリーチェック**（AWS アカウントの設定に対して 1 項目毎に行うチェック）を自動で実行します。
 評価結果は、成熟度スコア、裏付けとなるエビデンス、推奨事項を含む HTML レポートとして出力されます。
+ローカルでも、CloudFormation でデプロイする AWS CodeBuild でも実行できます。
 
-[English](README.md) | 日本語
+[English](README.md) | 日本語 |
+[プロジェクトサイト](https://aws-samples.github.io/sample-aws-observability-assessment/README.ja.html) |
+[ブログ記事（英語）][blog-post]
+
+[![全体の成熟度スコア、主な所見、優先対応領域を表示した AWS オブザーバビリティ成熟度アセスメントのサンプルレポート][screenshot]][sample-report]
 
 ## サンプルレポート
 
@@ -30,6 +36,7 @@ AWS 環境のオブザーバビリティ成熟度を、ログ、メトリクス�
 - [出力](#出力)
 - [クリーンアップ](#クリーンアップ)
 - [IAM 権限](#iam-権限)
+- [よくある質問](#よくある質問)
 
 ## クイックスタート
 
@@ -227,6 +234,45 @@ CSV を解釈するときは、HTML のエビデンスと評価手法のドキ�
 全体のアセスメントでこのチェックだけを無効にする CLI オプションはありません。
 環境で `ssm:SendCommand` が禁止されている場合は、チェックや設問を選んで実行するか、この権限を付与せずに EC2 エージェントのエビデンスを利用不可として扱ってください。
 
+## よくある質問
+
+### AWS オブザーバビリティ成熟度アセスメントでは何をチェックしますか？
+
+Amazon CloudWatch、CloudWatch Logs、AWS X-Ray、CloudWatch Application Signals、CloudWatch Synthetics、CloudWatch RUM、CloudWatch Omni、関連するコンピューティングサービスに対して 52 のディスカバリーチェックを実行します。
+その結果を、ログ、メトリクス、トレース、ダッシュボードとアラート、SLO などの組織のプラクティスにわたる 17 の成熟度設問に対応づけます。
+[評価範囲と評価手法](#評価範囲と評価手法)を参照してください。
+
+### アセスメントによって AWS アカウントに変更が加えられることはありますか？
+
+ほぼすべての呼び出しは読み取り専用（`Describe*`、`List*`、`Get*`）です。
+唯一の例外は EC2 の CloudWatch エージェントのチェックで、Systems Manager で管理されているインスタンスに対して `ssm:SendCommand` で読み取り専用の診断を実行します。
+[IAM 権限](#iam-権限)を参照してください。
+
+### 複数の AWS アカウントや AWS Organizations の組織全体を評価できますか？
+
+はい。
+マルチアカウントモードでは、アカウント ID で指定した、または AWS Organizations の OU から検出した各ターゲットアカウントでロールを引き受け、組織サマリーとアカウントごとのレポートを出力します。
+[マルチアカウントアセスメントガイド](docs/MULTI_ACCOUNT.ja.md)を参照してください。
+
+### オブザーバビリティの成熟度スコアはどのように計算されますか？
+
+評価された各設問は決定論的なルールで 1–4 のスコアが付き、全体スコアは評価された設問の平均で、Reactive、Proactive、Autonomous のいずれかのラベルが付きます。
+エビデンスがない設問は 1 として採点されるのではなく、平均から除外されます。
+[評価手法と制約](docs/ASSESSMENT_METHODOLOGY.ja.md)を参照してください。
+
+### すべての AWS リージョンを評価しますか？
+
+ほとんどのチェックは `--region` で指定したリージョンが対象で、一部のチェックは限られたサンプルを使います。
+対象にしたいリージョンごとにアセスメントを実行してください。
+
+### 実行には何が必要ですか？
+
+Python 3.12 以降、AWS CLI v2.37.0 以降、評価対象アカウントの AWS 認証情報が必要です。
+または、付属の CloudFormation テンプレートをデプロイして AWS CodeBuild で実行することもできます。
+[クイックスタート](#クイックスタート)を参照してください。
+
 [aws-cli-install]: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 [sample-report]: https://aws-samples.github.io/sample-aws-observability-assessment/sample-result/observability_assessment_single_account_sample.html
 [sample-org-report]: https://aws-samples.github.io/sample-aws-observability-assessment/sample-result/org-scan-sample/organization_summary.html
+[blog-post]: https://aws.amazon.com/blogs/mt/aws-observability-maturity-assessment-from-guesswork-to-a-blueprint/
+[screenshot]: docs/images/sample-report.png
